@@ -109,7 +109,6 @@ async function populate({ days, offset, years, total, lastDay }) {
     throw new Error('Cannot load ' + img.src)
   })))
   await document.fonts.ready
-  if (document.querySelector('.portrait img').naturalWidth !== 512) throw new Error('Unexpected portrait size')
   for (const family of ['Space Grotesk', 'Noto Sans JP', 'JetBrains Mono']) {
     if (![...document.fonts].some(font => font.family.includes(family) && font.status === 'loaded')) {
       throw new Error('Cannot load ' + family)
@@ -124,12 +123,12 @@ async function layout(theme) {
   if (logos.length !== 9 || logos.some(img => !img.width || img.offsetTop !== logos[0].offsetTop)) {
     throw new Error('Expected nine Toolbox logos in a single row')
   }
-  for (const el of document.querySelectorAll('section, header, footer, h1, h2, .meta, .areas')) {
+  for (const el of document.querySelectorAll('section, header, footer, h1, h2, .areas')) {
     if (el.scrollWidth > el.clientWidth + 1 || (el.matches('section') && el.scrollHeight > el.clientHeight + 1)) {
       throw new Error('Content overflow: ' + el.outerHTML.slice(0, 80))
     }
   }
-  for (const el of document.querySelectorAll('h1, h2, .meta')) {
+  for (const el of document.querySelectorAll('h1, h2')) {
     if (el.clientHeight > parseFloat(getComputedStyle(el).lineHeight) + 1) {
       throw new Error('Unexpected wrapping: ' + el.textContent)
     }

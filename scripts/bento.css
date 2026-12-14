@@ -50,8 +50,6 @@ body {
 }
 main {
   display: grid;
-  grid-template-columns: 578px 1fr;
-  grid-template-rows: 290px auto auto;
   gap: 14px;
 }
 section {
@@ -70,90 +68,28 @@ svg {
   stroke-linecap: round;
   stroke-width: 1.9;
 }
-.meta, .meta span, .areas, header, footer, .stack {
+.role, .areas, header, footer, .stack {
   display: flex;
   align-items: center;
 }
-.hero, .meta, .areas, footer, .stack { justify-content: space-between }
-.meta, header, footer { letter-spacing: -.025em }
+.role, footer, .stack { justify-content: space-between }
+header, footer { letter-spacing: -.025em }
+h1, h2 { text-transform: uppercase; font-weight: 500 }
 
-.hero {
-  display: flex;
-  flex-direction: column;
-  padding: 25px 29px 27px;
-  background: radial-gradient(ellipse at 100% 0%,var(--glow),transparent 65%),var(--surface);
+.role {
+  padding: 20px 26px;
+  background: radial-gradient(ellipse at 0 0,var(--glow),transparent 65%),var(--surface);
 }
-.meta { color: var(--dim); text-transform: uppercase }
-.meta span { gap: 7px }
-.meta span:first-child { color: var(--accent) }
-.meta svg { width: 20px }
-h1 { font: 700 96px/1.04 'Space Grotesk', sans-serif; margin-left: -5px; letter-spacing: -.05em }
-h1 span {
-  display: inline-block;
-  width: .16em;
-  height: .16em;
-  background: var(--accent);
-  color: transparent;
-  margin-left: 6px;
-  overflow: hidden;
-}
-.areas { font-size: 18px; line-height: 1.5; color: var(--sub); white-space: nowrap }
+h1 { font-size: 24px; letter-spacing: -.025em; color: var(--accent) }
+.areas { gap: 10px; font-size: 20px; color: var(--sub); white-space: nowrap }
 .areas span {
-  padding: 4px 9px;
+  padding: 5px 10px;
   border: 1px solid var(--edge);
   background: var(--monitor);
   border-radius: 6px;
 }
 
-.portrait {
-  position: relative;
-  background:
-    radial-gradient(circle at 50% 100%, #39c9b58c, transparent 75%),
-    radial-gradient(circle at 80% 0, #806bfa44,transparent 70%),var(--monitor);
-}
-.portrait::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(circle,var(--dim) .9px,transparent 1px) center/16px 16px,
-    linear-gradient(var(--dim) 1px,transparent 1px) center/100% 64px,
-    linear-gradient(90deg,var(--dim) 1px,transparent 1px) center/64px 100%;
-  opacity: .2;
-}
-.portrait::after {
-  content: "";
-  position: absolute;
-  inset: 24px;
-  border: 2px solid var(--accent);
-  mask: linear-gradient(#000 0 0) left top, linear-gradient(#000 0 0) left bottom,
-        linear-gradient(#000 0 0) right top, linear-gradient(#000 0 0) right bottom;
-  mask-size: 18px 18px;
-  mask-repeat: no-repeat;
-}
-.rings {
-  position: absolute;
-  inset: 0;
-  width: 246px;
-  height: 246px;
-  margin: auto;
-  border-radius: 50%;
-  --ring: color-mix(in srgb, var(--accent) 33%, transparent);
-  border: 1px solid var(--ring);
-  outline: 1px solid var(--ring);
-  outline-offset: 30px;
-}
-.portrait img {
-  image-rendering: pixelated;
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  width: 256px;
-  height: 256px;
-  transform: translateX(-50%);
-}
-
-.activity { grid-column: 1/-1; padding: 20px 26px 22px }
+.activity { padding: 20px 26px 22px }
 header { font-size: 21px; gap: 13px; color: var(--sub) }
 header img { width: 35px }
 .dark [data-brand=github] { filter: brightness(0) invert() }
@@ -197,8 +133,8 @@ footer strong { font-size: 27px; font-weight: 500; line-height: 1.25; letter-spa
 footer svg { stroke-width: 1.6 }
 footer em { color: var(--accent); background: var(--tint); padding: 4px 11px; border-radius: 6px; font-style: normal }
 
-.stack { grid-column: 1/-1; padding: 20px 27px 23px }
-h2 { text-transform: uppercase; color: var(--sub); font-size: 25px; font-weight: 500; letter-spacing: .03em }
+.stack { padding: 20px 27px 23px }
+h2 { color: var(--sub); font-size: 25px; letter-spacing: .03em }
 .stack div { display: flex; gap: 12px }
 .stack span {
   border: 1px solid var(--edge);
