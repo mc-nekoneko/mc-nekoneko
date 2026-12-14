@@ -2,7 +2,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./assets/profile-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="./assets/profile-light.png">
-    <img src="./assets/profile-light.png" width="100%" align="top" alt="広島のソフトウェアエンジニア、Nekoneko（@mc-nekoneko / fukumoto）。GitHub の活動と、普段使っている TypeScript、Cloudflare、Go、Swift、Kotlin、Python、Linux、Proxmox、Kubernetes のロゴ。">
+    <img src="./assets/profile-light.png" width="100%" align="top" alt="広島のソフトウェアエンジニア、Nekoneko。GitHub の活動と、普段使っている TypeScript、Cloudflare、Go、Swift、Kotlin、Python、Linux、Proxmox、Kubernetes のロゴ。">
   </picture>
 </p>
 

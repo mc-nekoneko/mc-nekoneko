@@ -74,7 +74,7 @@ svg {
   display: flex;
   align-items: center;
 }
-.meta, .areas, footer, .stack { justify-content: space-between }
+.hero, .meta, .areas, footer, .stack { justify-content: space-between }
 .meta, header, footer { letter-spacing: -.025em }
 
 .hero {
@@ -87,7 +87,7 @@ svg {
 .meta span { gap: 7px }
 .meta span:first-child { color: var(--accent) }
 .meta svg { width: 20px }
-h1 { font: 700 96px/1.04 'Space Grotesk', sans-serif; margin: 11px 0 2px -5px; letter-spacing: -.05em }
+h1 { font: 700 96px/1.04 'Space Grotesk', sans-serif; margin-left: -5px; letter-spacing: -.05em }
 h1 span {
   display: inline-block;
   width: .16em;
@@ -97,9 +97,7 @@ h1 span {
   margin-left: 6px;
   overflow: hidden;
 }
-.handle { color: var(--dim); font-size: 23px; line-height: 1.45; letter-spacing: -.02em }
-.handle i { font-style: normal; color: var(--accent) }
-.areas { margin-top: auto; font-size: 18px; line-height: 1.5; color: var(--sub); white-space: nowrap }
+.areas { font-size: 18px; line-height: 1.5; color: var(--sub); white-space: nowrap }
 .areas span {
   padding: 4px 9px;
   border: 1px solid var(--edge);

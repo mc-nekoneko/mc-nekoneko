@@ -124,12 +124,12 @@ async function layout(theme) {
   if (logos.length !== 9 || logos.some(img => !img.width || img.offsetTop !== logos[0].offsetTop)) {
     throw new Error('Expected nine Toolbox logos in a single row')
   }
-  for (const el of document.querySelectorAll('section, header, footer, h1, h2, .meta, .areas, .handle')) {
+  for (const el of document.querySelectorAll('section, header, footer, h1, h2, .meta, .areas')) {
     if (el.scrollWidth > el.clientWidth + 1 || (el.matches('section') && el.scrollHeight > el.clientHeight + 1)) {
       throw new Error('Content overflow: ' + el.outerHTML.slice(0, 80))
     }
   }
-  for (const el of document.querySelectorAll('h1, h2, .meta, .handle')) {
+  for (const el of document.querySelectorAll('h1, h2, .meta')) {
     if (el.clientHeight > parseFloat(getComputedStyle(el).lineHeight) + 1) {
       throw new Error('Unexpected wrapping: ' + el.textContent)
     }
