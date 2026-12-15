@@ -1,8 +1,8 @@
 <p>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/profile-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="./assets/profile-light.png">
-    <img src="./assets/profile-light.png" width="100%" align="top" alt="ソフトウェアエンジニア。分野は Web、モバイル、Cloudflare、AI エージェント、自宅インフラ。直近1年の GitHub の活動は9,540 contributions（2026年12月14日時点、非公開分を含む）。使用技術は TypeScript、Cloudflare、Go、Swift、Kotlin、Python、Linux、Proxmox、Kubernetes。">
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/voxel-terrain-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="./assets/voxel-terrain-light.svg">
+    <img src="./assets/voxel-terrain-light.svg" width="100%" align="top" alt="GitHub の日別コントリビューション数を柱の高さで表した立体地形。2025年12月14日から2026年12月14日までの366日間で計9,540件。小旗は最多の2026年4月29日（208件）。">
   </picture>
 </p>
 
