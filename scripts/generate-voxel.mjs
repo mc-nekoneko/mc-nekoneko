@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 
 const root = new URL('../', import.meta.url)
-const { days, years } = JSON.parse(readFileSync(new URL('data/contrib-stats.json', root), 'utf8'))
+const { days, years = {} } = JSON.parse(readFileSync(new URL('data/contrib-stats.json', root), 'utf8'))
 const validCount = n => Number.isSafeInteger(n) && n >= 0
 const fmt = n => n.toLocaleString('en-US')
 const month = date => 'JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC'.split(' ')[Number(date.slice(5, 7)) - 1]
@@ -14,17 +14,20 @@ assert(Array.isArray(days) && days.length, 'Missing contribution calendar')
 const start = new Date(days[0].date)
 const offset = start.getUTCDay()
 const width = Math.ceil((offset + days.length) / 7)
-assert.equal(width, 53, 'Expected 53 calendar weeks')
+assert(width <= 54, 'Expected at most one year of calendar weeks')
 const weeks = Array.from({ length: width }, () => ({ rows: [], count: 0 }))
-const x = (week, row) => 31.5 + 13.5 * (week + row)
-const y = (week, row) => 310 + 4.2 * (row - week)
+// Weeks run down-right and weekdays down-left. Equal-depth diamonds
+// only touch at a vertex, so increasing week + row is a painter's order.
+const origin = width === 54 ? 105.75 : 112.5
+const x = (week, row) => origin + 13.5 * (week - row)
+const y = (week, row) => 72 + 4.2 * (week + row)
 const cells = days.map(({ date, count, level }, index) => {
   const expected = new Date(start.getTime() + index * 86400000).toISOString().slice(0, 10)
   assert.equal(date, expected, 'Expected consecutive ISO dates')
   assert(validCount(count) && Number.isInteger(level) && level >= 0 && level <= 4, `Invalid day ${date}`)
   const column = Math.floor((offset + index) / 7)
   const row = (offset + index) % 7
-  const cell = { count, level, x: x(column, row), base: y(column, row), depth: row - column }
+  const cell = { count, level, x: x(column, row), base: y(column, row), depth: column + row }
   const week = weeks[column]
   week.date ??= date
   week.count += count
@@ -39,21 +42,22 @@ const summit = ranked[0] // Stable sort picks the earliest day in a tie.
 const description = `${fmt(total)} contributions, ${days[0].date} to ${days.at(-1).date}. Weekly peak ${peak.count} starting ${peak.date}. Highest day ${summit.count}.`
 
 const lastYear = Number(days.at(-1).date.slice(0, 4))
-const totals = [lastYear - 2, lastYear - 1, lastYear].map(year => years[year])
-assert(totals.every(validCount), 'Expected three calendar-year totals ending in the final year')
-const growth = totals[0] ? `  ·  ×${(totals[2] / totals[0]).toFixed(1)}` : ''
+const yearsShown = [lastYear - 2, lastYear - 1, lastYear].filter(year => years[year] != null)
+const totals = yearsShown.map(year => years[year])
+assert(totals.every(validCount), 'Invalid calendar-year totals')
+const growth = totals.length > 1 && totals[0] ? `  ·  ×${(totals.at(-1) / totals[0]).toFixed(1)}` : ''
 const history = totals.map(fmt).join(' → ') + growth
 
-// Keep a single vertical scale for all columns. Late peaks need extra room
-// for the 30px flag, the 6px lift and the top edge of the artboard.
+// Reserve the upper right for the count, including the entire 6px lift
+// and the pennant. Apply one scale to the whole landscape.
 let scale = 0.64
 for (const cell of cells) {
   if (!cell.count) continue
-  const clearance = cell === summit ? 48 : 22
+  const clearance = (cell === summit ? 48 : 22) + (cell.x >= 563 ? 76 : 0)
   scale = Math.min(scale, Math.min(140, cell.base - clearance - 9) / cell.count)
 }
 const height = cell => 9 + Math.round(cell.count * scale)
-const delay = depth => 0.1 * (depth + width - 1) - 3.45
+const delay = depth => 0.1 * depth - 3.45
 // Limit animated towers and their particles even on very busy calendars.
 const towers = new Set(ranked.slice(0, 32).filter(cell => cell.count >= 75))
 if (summit.count) towers.add(summit)
@@ -69,20 +73,49 @@ const at = (x, y, body) => group(body, `transform="translate(${round(x)} ${round
 const text = (x, y, label, color, size, tracking, anchor = 'start', weight = 500) =>
   `<text x="${x}" y="${y}" ${fill(color)} font-size="${size}" letter-spacing="${tracking}" text-anchor="${anchor}" font-weight="${weight}">${label}</text>`
 
-function axis(muted, faint) {
+// Locate each new month within its week, even when January starts
+// mid-column. Keep the two ends and year transitions first when crowded.
+const labels = []
+for (const [index, day] of days.entries()) {
+  const year = day.date.slice(0, 4)
+  const previous = days[index - 1]?.date
+  if (previous?.slice(0, 7) === day.date.slice(0, 7)) continue
+  const week = index === 0 ? 0 : Math.min(width - 1, (offset + index) / 7)
+  labels.push({ week, year, month: month(day.date), showYear: previous?.slice(0, 4) !== year })
+}
+labels.at(-1).showYear = true
+
+function axis(muted, faint, accent, compact) {
   let ticks = ''
-  const labels = weeks.map((week, i) => i === 0 || month(weeks[i - 1].date) !== month(week.date))
-  for (let i = 0; i < width; i++) {
-    if (i === width - 1 && !labels[i]) break
-    const end = i >= width - 2
-    const mark = labels[i] ? line('M0 0l9 2.8', muted) : line('M0 0l3 1', faint)
-    // Leave space for the last label and for calendars starting at a month boundary.
-    const dx = end ? -4 : i === 0 && labels[1] ? -23 : 16
-    const label = labels[i] ? text(dx, end ? 16 : 9, month(weeks[i].date), muted, 10, 0.7) : ''
-    ticks += at(x(i, 7), y(i, 7) + 4 + (end ? 7 : 0), mark + label)
+  const visible = labels.filter(label => label.showYear || (
+    (!compact || ['MAR', 'JUN', 'SEP', 'DEC'].includes(label.month)) &&
+    labels.every(other => !other.showYear || Math.abs(other.week - label.week) >= 2.6)
+  ))
+  // Leave room for the final year below the front edge, even if the
+  // calendar ends on January 1. Move adjacent labels together as needed.
+  const spacing = compact ? 68 : 53
+  const firstX = compact ? 33 : 27
+  const lastX = compact ? 682 : 723
+  let previousX = firstX - spacing
+  for (const [i, label] of visible.entries()) {
+    const u = x(label.week, 6)
+    const limit = lastX - spacing * (visible.length - 1 - i)
+    const cx = Math.min(limit, Math.max(i ? u : firstX, previousX + spacing))
+    previousX = cx
+    const color = label.showYear ? accent : muted
+    const v = y(label.week, 6) + (compact ? 13 : 10)
+    ticks += at(u, v, line(`M0 0l${round(cx - u)} ${round((compact ? 4 : 7) + (cx - u) * 4.2 / 13.5)}`, color, label.showYear ? 1.7 : 1))
+    const baseline = v + 21 + (cx - u) * 4.2 / 13.5
+    ticks += at(cx, baseline, text(0, 0, label.month, color, compact ? 17 : 11, 0.7, 'middle', 600) +
+      (label.showYear ? text(0, compact ? 26 : 18, label.year, accent, compact ? 23 : 16, 0.3, 'middle', 700) : ''))
   }
-  const crosses = [[32, 232], [134, 183], [225, 113], [408, 62], [536, 112], [600, 37], [809, 205], [409, 332]]
-  return ticks + crosses.map(([u, v]) => at(u, v, line('M-4 0h8M0-4v8', muted, 1, 'opacity="0.5"'))).join('')
+  if (compact) return ticks
+  for (let i = 0; i < width; i++) {
+    if (visible.every(label => Math.abs(label.week - i) > 0.55)) {
+      ticks += at(x(i, 6), y(i, 6) + 9, line('M0 0v3', faint))
+    }
+  }
+  return ticks
 }
 
 function render(dark) {
@@ -109,6 +142,7 @@ function render(dark) {
   const css = [
     'text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}',
     `.rim{fill:none;stroke:${edge};stroke-width:.7;opacity:.46}.empty{opacity:.22}`,
+    '.compact{display:none}@media(max-width:575px){.wide{display:none}.compact{display:inline}}',
     '.day{animation:tide 8s ease-in-out infinite;opacity:0}',
     '@keyframes tide{0%,18%,100%{opacity:0}6%{opacity:.63}}',
     '.rise{animation:rise 8s ease-in-out infinite}',
@@ -121,13 +155,20 @@ function render(dark) {
   // Reset the seed per theme so the same days have identical particle positions.
   let seed = 11
   const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32
-  function sparks(u, v, high) {
+  const flagTop = summit.base - height(summit) - 36
+  function sparks(u, high) {
     let result = ''
+    if (!total) return result
     if (!high && random() >= 0.051) return result
     for (let i = 0; i < (high ? 3 : 1); i++) {
       const px = u - 13 + random() * 26
-      const py = v - 10 - random() * 30
-      if (py < 31) continue
+      // Clear every nearby roof through the entire particle cycle.
+      const skyline = Math.min(...cells.filter(cell => Math.abs(cell.x - px) < 23)
+        .map(cell => cell.base - height(cell) - (towers.has(cell) ? 6 : 0)))
+      const py = skyline - 32 - random() * 15
+      // Include the moving glow in the clearance, not just the pixel.
+      if (py < 36 || px < 10 || px > 836 || (px > 574 && py < 117)) continue
+      if (px > summit.x - 11 && px < summit.x + 29 && py + 27 >= flagTop && py - 35 <= flagTop + 36) continue
       const size = random() < 0.42 ? 3 : 2
       const light = high ? '<circle cx="0" cy="0" r="9" fill="url(#shine)" />' : ''
       const pixel = path(`M0 0h${size}v${size}H0Z`, fill(random() < 0.21 ? gold : mint))
@@ -154,20 +195,24 @@ function render(dark) {
   }
 
   // Paint back to front. All roof highlights on one diagonal share a phase.
-  let body = axis(muted, faint)
+  const crosses = [[35, 43], [108, 236], [225, 279], [463, 33], [548, 80], [808, 153], [417, 319]]
+  let body = group(axis(muted, faint, mint, false), 'class="wide"') +
+    group(axis(muted, faint, mint, true), 'class="compact"')
+  body += crosses.map(([u, v]) =>
+    at(u, v, line('M-4 0h8M0-4v8', muted, 1, 'opacity="0.5"'))).join('')
   let particles = ''
-  for (let depth = 1 - width; depth <= 6; depth++) {
+  for (let depth = 0; depth <= width - 1 + 6; depth++) {
     const timing = delay(depth)
     let highlights = ''
     for (let row = 0; row < 7; row++) {
-      const cell = weeks[row - depth]?.rows[row]
+      const cell = weeks[depth - row]?.rows[row]
       if (!cell) continue
       const h = height(cell)
       const top = cell.base - h
       const high = towers.has(cell)
       body += at(cell.x, top, column(cell.level, h, high, timing))
       if (!high) highlights += `M${round(cell.x - 13.5)} ${round(top)}l13.5-4.2 13.5 4.2-13.5 4.2Z`
-      particles += sparks(cell.x, top, high)
+      particles += sparks(cell.x, high)
     }
     body += path(highlights, `fill="#d5ffc1" ${phase('day', timing)}`)
   }
@@ -180,11 +225,20 @@ function render(dark) {
   const key = path('M-16 0 0-8 16 0 0 8Z', fill(green[2])) +
     path('M-16 2 0 10v17l-16-8Z', fill(left[2])) +
     path('M0 10 16 2v17L0 27Z', fill(right[2]))
-  body += at(36, 41, key) +
-    text(70, 48, `${fmt(total)} / ${width}W`, ink, 21, 0.2, 'start', 700) +
-    text(71, 69, 'CONTRIBUTIONS', muted, 11, 1.85) +
-    text(824, 307, `${lastYear - 2}  →  ${lastYear}`, muted, 11, 1.65, 'end') +
-    text(824, 333, history, ink, Math.min(15, Math.floor(490 / history.length)), 0.5, 'end', 600)
+  const headline = `${fmt(total)} / ${width}W`
+  const span = totals.length === 1 ? yearsShown[0] : `${yearsShown[0]}  →  ${yearsShown.at(-1)}`
+  for (const compact of [false, true]) {
+    const titleSize = Math.min(compact ? 24 : 21, Math.floor(255 / headline.length))
+    const historySize = Math.min(compact ? 19 : 15, Math.floor(490 / (history.length || 1)))
+    let stats = at(631, 41, key) +
+      text(665, 48, headline, ink, titleSize, 0.2, 'start', 700) +
+      text(666, 69, 'CONTRIBUTIONS', muted, compact ? 16 : 11, 1.85)
+    if (totals.length) {
+      stats += text(22, 307, span, muted, compact ? 17 : 11, 1.65) +
+        text(22, 333, history, ink, historySize, 0.5, 'start', 600)
+    }
+    body += group(stats, compact ? 'class="compact"' : 'class="wide"')
+  }
   return '<svg xmlns="http://www.w3.org/2000/svg" width="846" height="370" viewBox="0 0 846 370" role="img">' +
     `<title>Voxel terrain</title><desc>${description}</desc><defs>${defs}</defs><style>${css}</style>${body}</svg>\n`
 }
