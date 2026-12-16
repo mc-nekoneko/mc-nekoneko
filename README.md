@@ -1,8 +1,8 @@
 <p>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/voxel-terrain-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="./assets/voxel-terrain-light.svg">
-    <img src="./assets/voxel-terrain-light.svg" width="100%" align="top" alt="GitHub の日別コントリビューション数を柱の高さで表した立体地形。2025年12月14日から2026年12月14日までの366日間で計9,540件。小旗は最多の2026年4月29日（208件）。">
+    <source media="(prefers-color-scheme: dark)" srcset="https://github.nekoneko.dev/voxel-terrain-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="https://github.nekoneko.dev/voxel-terrain-light.svg">
+    <img src="https://github.nekoneko.dev/voxel-terrain-light.svg" width="100%" align="top" alt="直近1年の GitHub コントリビューション数（非公開分を含む）を柱の高さで表した 3D 立体地形。小旗は最多日のピークを表し、3時間ごとに自動更新されます。">
   </picture>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./assets/tech-stack-dark.svg">
@@ -24,6 +24,6 @@ Nekoneko（fukumoto）です。広島で Web サービスや Android・macOS の
 
 原点は Minecraft です。[Nekoneko Network](https://www.nekonekoserver.net) でサーバーを運営しながら、水や溶岩の流れを止める [LiquidStopper](https://github.com/mc-nekoneko/LiquidStopper) などのプラグインを Java で書いていました。
 
-直近1年の GitHub の活動は **9,540 contributions**（2026年12月14日時点、非公開分を含む）。
+上の 3D 立体地形は、直近1年の GitHub コントリビューション（非公開分を含む）を Cloudflare Workers で3時間ごとに集計・生成して配信しています。
 
 </details>
